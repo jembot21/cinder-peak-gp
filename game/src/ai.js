@@ -1,0 +1,2 @@
+import {drive} from './physics.js';
+export function updateAI(cars,track,dt){cars.filter(c=>!c.player&&!c.finished).forEach((c,i)=>{const target=track.samples[(Math.floor(c.progress*track.samples.length)+10+i*3)%track.samples.length],desired=Math.atan2(target.y-c.y,target.x-c.x);let delta=Math.atan2(Math.sin(desired-c.angle),Math.cos(desired-c.angle));drive(c,{up:true,left:delta<-.08,right:delta>.08,drift:Math.abs(delta)>.45&&c.speed>100,boost:c.nitro>70&&Math.abs(delta)<.12},track,dt,true);if(c.lap>=3)c.finished=true;});}

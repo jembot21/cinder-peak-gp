@@ -1,0 +1,9 @@
+import {CARS,DRIVER_NAMES,POINTS,TRACKS} from './config.js';
+import {makeTrack} from './track.js';
+import {createCar,placeCars,drive,collide} from './physics.js';
+import {updateAI} from './ai.js';
+// The grid, HUD and staged frames all use the same ordering and gap source.
+export function raceStandings(r){const grid=r.countdown>0;const order=[...r.cars].sort(grid?(a,b)=>a.index-b.index:(a,b)=>(b.lap+b.progress)-(a.lap+a.progress));const leader=order[0];return order.map((car,i)=>({car,place:i+1,gap:grid||i===0?null:Math.max(0,((leader.lap+leader.progress)-(car.lap+car.progress))*r.track.length/Math.max(1,leader.speed))}));}
+export function makeRace(trackIndex=0,carIndex=0,upgrades={engine:0,grip:0,nitro:0}){const track=makeTrack(TRACKS[trackIndex]);const cars=[];for(let i=0;i<8;i++){const spec={...CARS[(carIndex+i)%CARS.length]};if(i===7){spec.speed+=upgrades.engine*.35;spec.grip+=upgrades.grip*.35;spec.boost+=upgrades.nitro*.4;}cars.push(createCar(spec,DRIVER_NAMES[i],i,i===7));}placeCars(cars,track);return {track,cars,trackIndex,carIndex,upgrades,time:0,countdown:3.2,started:false,over:false,results:null};}
+export function tick(r,input,dt){r.time+=dt;if(r.countdown>0){r.countdown-=dt;if(r.countdown<=0)r.started=true;return;}if(r.over)return;const player=r.cars[7];drive(player,input,r.track,dt);updateAI(r.cars,r.track,dt);collide(r.cars);r.cars.forEach(c=>{if(c.lap>=3)c.finished=true});const order=raceStandings(r).map(row=>row.car);r.position=order.indexOf(player)+1;if(player.finished||r.time>180){r.over=true;r.results=order.map((c,i)=>({...c,place:i+1,points:POINTS[i],finish:(r.time+(i*1.7)).toFixed(2)}));}}
+export function resetRace(r){r.cars.forEach(c=>{c.lap=0;c.finished=false;c.progress=0});placeCars(r.cars,r.track);r.time=0;r.countdown=3.2;r.started=false;r.over=false;r.results=null;}
