@@ -2,7 +2,7 @@ import {nearest} from './track.js';
 import {raceStandings} from './race.js';
 import {POINTS} from './config.js';
 export function shotName(){return new URLSearchParams(location.search).get('shot')||''}
-export function shotState(name){if(name==='start')return {screen:'race',track:0,car:0,stage:26};if(name==='select')return {screen:'select',track:0,car:0};if(name==='grid')return {screen:'race',track:0,car:0,stage:0};if(name==='end')return {screen:'end',track:2,car:1,stage:190};return null;}
+export function shotState(name){if(name==='cover')return {screen:'race',track:0,car:0,cover:true};if(name==='start')return {screen:'race',track:0,car:0,stage:26};if(name==='select')return {screen:'select',track:0,car:0};if(name==='grid')return {screen:'race',track:0,car:0,stage:0};if(name==='end')return {screen:'end',track:2,car:1,stage:190};return null;}
 // Interpolate within the current track segment; a short look-ahead can hit
 // the same discrete sample twice and incorrectly point a staged car east.
 function coverPose(track,progress,lane){
@@ -11,6 +11,19 @@ function coverPose(track,progress,lane){
  return {x:p.x+(q.x-p.x)*t-Math.sin(angle)*lane,y:p.y+(q.y-p.y)*t+Math.cos(angle)*lane,angle};
 }
 export function stageRace(r,shot){
+ if(shot.cover){
+  r.countdown=0;r.started=true;r.over=false;r.time=187.42;r.cinematic=true;
+  r.cars.forEach(c=>{c.lap=2;c.finished=false;c.boosting=false;c.drifting=false;c.marks=[];c.smoke=[];});
+  const track=r.track;
+  [[0,.998,16,240],[7,.958,-15,427],[2,.928,22,r.cars[2].spec.speed*39],[1,.905,-20,r.cars[1].spec.speed*39],[3,.878,12,r.cars[3].spec.speed*39],[4,.80,0,r.cars[4].spec.speed*39],[5,.76,0,r.cars[5].spec.speed*39],[6,.72,0,r.cars[6].spec.speed*39]].forEach(([index,progress,lane,speed])=>{const car=r.cars[index];car.progress=progress;car.speed=speed;Object.assign(car,coverPose(track,progress,lane));});
+  const player=r.cars[7];player.boosting=true;player.nitro=71;player.streak=true;player.drifting=true;player.angle+=.38;
+  const cos=Math.cos(player.angle),sin=Math.sin(player.angle);
+  player.smoke=Array.from({length:8},(_,i)=>{const distance=22+i*4,side=i%2?7:-7;return {x:player.x-cos*distance-sin*side,y:player.y-sin*distance+cos*side,life:.9-i*.08};});
+  player.marks=Array.from({length:16},(_,i)=>{const distance=18+Math.floor(i/2)*3,side=i%2?8:-8;return {x:player.x-cos*distance-sin*side,y:player.y-sin*distance+cos*side,a:player.angle,life:.9-Math.floor(i/2)*.08};});
+  r.cars[2].streak=true;
+  r.camera={x:(player.x+260)/2,y:(player.y+540)/2,zoom:2.6};
+  r.position=raceStandings(r).find(row=>row.car===player).place;return;
+ }
  if(shot.stage===0){r.countdown=2.7;r.position=raceStandings(r).find(row=>row.car.player).place;return;}
  if(shot.screen==='race'){
   r.countdown=0;r.started=true;r.over=false;r.time=26;
@@ -28,5 +41,5 @@ export function stageRace(r,shot){
   ember.marks=Array.from({length:12},(_,i)=>{const distance=18+Math.floor(i/2)*3,side=i%2?8:-8;return {x:ember.x-cos*distance-sin*side,y:ember.y-sin*distance+cos*side,a:ember.angle,life:.85-Math.floor(i/2)*.06};});
   r.position=raceStandings(r).find(row=>row.car.player).place;
  }
- if(shot.screen==='end'){r.results=['YOU','NOVA','RIFT','EMBER','QUILL','TIDE','AXEL','VOLT'].map((driver,i)=>({driver,place:i+1,finish:`${71+i}.42`,points:POINTS[i]}));r.over=true;}
+ if(shot.screen==='end'){r.results=['YOU','NOVA','RIFT','EMBER','QUILL','TIDE','AXEL','VOLT'].map((driver,i)=>({driver,place:i+1,finish:`${71+i}.42`,points:POINTS[i]}));r.dossier={bestLap:'23.18',topSpeed:312,overtakes:5,nitro:3};r.over=true;}
 }
