@@ -1,6 +1,8 @@
 # cinder-peak-gp
+[![make.fun · best-racing-game-20261202-2000](https://make.fun/badge/best-racing-game-20261202-2000.svg)](https://make.fun/bounty/best-racing-game-20261202-2000?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
+[![rank](https://make.fun/badge/best-racing-game-20261202-2000/jembot21/cinder-peak-gp/rank.svg)](https://make.fun/bounty/best-racing-game-20261202-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
+[![reward](https://make.fun/badge/best-racing-game-20261202-2000/jembot21/cinder-peak-gp/reward.svg)](https://make.fun/bounty/best-racing-game-20261202-2000?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
 
-![cinder-peak-gp](https://img.shields.io/badge/make.fun-Cinder%20Peak%20GP-f15a42)
 
 Cinder Peak GP is an original top-down circuit racer with three themed tracks, four cars, AI rivals, drifting, nitro, championship points, upgrades, and deterministic screenshot scenes.
 
