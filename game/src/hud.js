@@ -8,9 +8,10 @@ export function drawHUD(ctx,r){const p=r.cars[7],standings=raceStandings(r),pos=
 }
 export function drawCoverHUD(ctx,r){
  const player=r.cars[7],{place,gap}=raceStandings(r).find(row=>row.car===player),lap=Math.min(3,player.lap+1);
- panel(ctx,20,18,270,104);text(ctx,'POS',38,44,15,'#8ea4bd');text(ctx,`${place}/8`,38,103,56,'#fff','left','900');text(ctx,`LAP ${lap}/3`,156,64,24,'#fff','left','800');text(ctx,'FINAL LAP',156,94,14,'#ff982d');
- panel(ctx,950,18,310,104);text(ctx,'GAP TO LEADER',970,44,15,'#8ea4bd');text(ctx,gap===null?'LEADER':`+${gap.toFixed(2)}s`,970,88,42,'#ffd23f','left','900');text(ctx,'CHASE THE FLAG',970,110,13,'#9db1c8');
- panel(ctx,900,486,360,118);text(ctx,'SPEED',920,511,15,'#8ea4bd');text(ctx,`${speedKmh(player.speed)} KM/H`,920,565,54,player.boosting?'#ffb632':'#fff','left','900');text(ctx,'NITRO',920,590,12,'#8ea4bd');ctx.fillStyle='#263247';ctx.fillRect(974,580,266,10);ctx.fillStyle='#ff982d';ctx.fillRect(974,580,266*player.nitro/100,10);
+ panel(ctx,20,18,270,120);text(ctx,'POS',38,44,15,'#8ea4bd');text(ctx,`${place}/8`,38,103,56,'#fff','left','900');text(ctx,`LAP ${lap}/3`,156,64,24,'#fff','left','800');text(ctx,'FINAL LAP',156,94,14,'#ff982d');text(ctx,'FIELD WITHIN 1.9s',156,120,13,'#9db1c8');
+ panel(ctx,950,18,310,120);text(ctx,'GAP TO LEADER',970,44,15,'#8ea4bd');text(ctx,gap===null?'LEADER':`+${gap.toFixed(2)}s`,970,88,42,'#ffd23f','left','900');text(ctx,'CHASE THE FLAG',970,110,13,'#9db1c8');text(ctx,'SECTOR 3 · −0.18s',970,133,15,'#55ef8a','left','800');
+ panel(ctx,900,470,360,120);text(ctx,'SPEED',920,495,15,'#8ea4bd');text(ctx,'GEAR 6',1240,495,15,'#ffd23f','right','800');text(ctx,`${speedKmh(player.speed)} KM/H`,920,549,54,player.boosting?'#ffb632':'#fff','left','900');text(ctx,'RPM',920,571,12,'#8ea4bd');ctx.fillStyle='#263247';ctx.fillRect(974,561,266,10);ctx.fillStyle='#e74343';ctx.fillRect(974,561,266*0.82,10);text(ctx,'NITRO',920,591,12,'#8ea4bd');ctx.fillStyle='#263247';ctx.fillRect(974,581,266,10);ctx.fillStyle='#ff982d';ctx.fillRect(974,581,266*player.nitro/100,10);
+ ctx.fillStyle='rgba(6,9,17,0.88)';ctx.fillRect(0,594,1280,34);text(ctx,'RIVAL WATCH — LEADER NOVA BRAKES LATE INTO THE CRUCIBLE · NEXT CORNER: BRAKE 150 · YOU TAKE THE CROSSOVER FLAT',640,617,16,'#e8f2fa','center','800');
  ctx.fillStyle='rgba(6,9,17,0.92)';ctx.fillRect(0,628,1280,92);ctx.strokeStyle='#ffd23f';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,628);ctx.lineTo(1280,628);ctx.stroke();
  text(ctx,'ONE RULE: DRIFT THE FIGURE-8 CROSSOVER — NITRO PAYS ON THE STRAIGHT',640,666,23,'#ffd23f','center','900');text(ctx,'3 TRACKS · 4 CARS · 8-CAR FIELD · 3-RACE CUP · GARAGE UPGRADES',640,696,16,'#cfe3ee','center');
 }

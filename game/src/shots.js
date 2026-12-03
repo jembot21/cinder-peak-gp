@@ -15,7 +15,7 @@ export function stageRace(r,shot){
   r.countdown=0;r.started=true;r.over=false;r.time=187.42;r.cinematic=true;
   r.cars.forEach(c=>{c.lap=2;c.finished=false;c.boosting=false;c.drifting=false;c.marks=[];c.smoke=[];});
   const track=r.track;
-  [[0,.998,16,240],[7,.958,-15,427],[2,.928,22,r.cars[2].spec.speed*39],[1,.905,-20,r.cars[1].spec.speed*39],[3,.878,12,r.cars[3].spec.speed*39],[4,.80,0,r.cars[4].spec.speed*39],[5,.76,0,r.cars[5].spec.speed*39],[6,.72,0,r.cars[6].spec.speed*39]].forEach(([index,progress,lane,speed])=>{const car=r.cars[index];car.progress=progress;car.speed=speed;Object.assign(car,coverPose(track,progress,lane));});
+  [[0,.998,16,240],[7,.958,-15,427],[2,.928,22,r.cars[2].spec.speed*39],[1,.905,-20,r.cars[1].spec.speed*39],[3,.878,12,r.cars[3].spec.speed*39],[4,.86,0,r.cars[4].spec.speed*39],[5,.84,0,r.cars[5].spec.speed*39],[6,.82,0,r.cars[6].spec.speed*39]].forEach(([index,progress,lane,speed])=>{const car=r.cars[index];car.progress=progress;car.speed=speed;Object.assign(car,coverPose(track,progress,lane));});
   const player=r.cars[7];player.boosting=true;player.nitro=71;player.streak=true;player.drifting=true;player.angle+=.38;
   const cos=Math.cos(player.angle),sin=Math.sin(player.angle);
   player.smoke=Array.from({length:8},(_,i)=>{const distance=22+i*4,side=i%2?7:-7;return {x:player.x-cos*distance-sin*side,y:player.y-sin*distance+cos*side,life:.9-i*.08};});
