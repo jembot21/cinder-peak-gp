@@ -64,6 +64,8 @@ function drawFestival(ctx,track){
  for(let y=22,row=0;y<720;y+=62,row++)for(let x=22,col=0;x<1280;x+=78,col++){
   if(nearest(track,x,y).dist<92)continue;
   const kind=(col+row*3)%7;
+  // Remove the cover's obscured sign and keep the shared HUD callout strip sign-free.
+  if(kind===5&&((x===412&&y===456)||(x+30>330&&x-30<950&&y+19>18&&y-20<128)))continue;
   ctx.save();ctx.translate(x,y);
   if(kind<2){
    ctx.fillStyle='#313d50';ctx.fillRect(-33,-20,66,40);
