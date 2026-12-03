@@ -1,5 +1,14 @@
 import {drawTrack,drawStartLine} from './track.js';import {drawHUD,drawCoverHUD,panel,text} from './hud.js';import {CARS,TRACKS} from './config.js';
-export function renderRace(ctx,r){if(r.camera){ctx.save();ctx.translate(640,360);ctx.scale(r.camera.zoom,r.camera.zoom);ctx.translate(-r.camera.x,-r.camera.y);}drawTrack(ctx,r.track);drawStartLine(ctx,r.track);r.cars.forEach(c=>{c.marks.forEach(m=>{ctx.save();ctx.globalAlpha=Math.max(0,m.life);ctx.translate(m.x,m.y);ctx.rotate(m.a);ctx.fillStyle='#1a1b20';ctx.fillRect(-10,-3,20,6);ctx.restore()});c.smoke.forEach(s=>{ctx.save();ctx.globalAlpha=s.life*.45;ctx.fillStyle='#e5e9ed';ctx.beginPath();ctx.arc(s.x,s.y,4+(1-s.life)*7,0,7);ctx.fill();ctx.restore()});drawCar(ctx,c)});if(r.camera)ctx.restore();if(r.countdown>0&&!r.cinematic){const n=Math.ceil(r.countdown);panel(ctx,495,260,290,150,.72);text(ctx,n>0?String(n):'GO!',640,350,86,n===1?'#ffcf45':'#fff','center','900');for(let i=0;i<3;i++){ctx.fillStyle=i<n?'#e74343':'#55ef8a';ctx.beginPath();ctx.arc(560+i*80,285,14,0,7);ctx.fill();}}if(r.cinematic)drawCoverHUD(ctx,r);else drawHUD(ctx,r);}
+export function renderRace(ctx,r){if(r.camera){ctx.save();ctx.translate(640,360);ctx.scale(r.camera.zoom,r.camera.zoom);ctx.translate(-r.camera.x,-r.camera.y);}drawTrack(ctx,r.track);drawStartLine(ctx,r.track);r.cars.forEach(c=>{c.marks.forEach(m=>{ctx.save();ctx.globalAlpha=Math.max(0,m.life);ctx.translate(m.x,m.y);ctx.rotate(m.a);ctx.fillStyle='#1a1b20';ctx.fillRect(-10,-3,20,6);ctx.restore()});c.smoke.forEach(s=>{ctx.save();ctx.globalAlpha=s.life*.45;ctx.fillStyle='#e5e9ed';ctx.beginPath();ctx.arc(s.x,s.y,4+(1-s.life)*7,0,7);ctx.fill();ctx.restore()});drawCar(ctx,c)});if(r.camera)ctx.restore();drawNames(ctx,r);if(r.countdown>0&&!r.cinematic){const n=Math.ceil(r.countdown);panel(ctx,495,260,290,150,.72);text(ctx,n>0?String(n):'GO!',640,350,86,n===1?'#ffcf45':'#fff','center','900');for(let i=0;i<3;i++){ctx.fillStyle=i<n?'#e74343':'#55ef8a';ctx.beginPath();ctx.arc(560+i*80,285,14,0,7);ctx.fill();}}if(r.cinematic)drawCoverHUD(ctx,r);else drawHUD(ctx,r);}
+function drawNames(ctx,r){
+ const occupied=[];
+ r.cars.forEach(c=>{const zoom=r.camera?.zoom||1,x=r.camera?(c.x-r.camera.x)*zoom+640:c.x,cy=r.camera?(c.y-r.camera.y)*zoom+360:c.y;
+  if(x<35||x>1245||cy<0||cy>700)return;
+  let y=cy-22*zoom;
+  while(occupied.some(p=>Math.abs(p.x-x)<80&&Math.abs(p.y-y)<21))y-=22;
+  occupied.push({x,y});ctx.strokeStyle='#9aa9b988';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,cy-14*zoom);ctx.lineTo(x,y+4);ctx.stroke();panel(ctx,x-34,y-14,68,19,.85);text(ctx,c.driver,x,y,11,c.player?'#ffdb55':c.spec.color,'center');
+ });
+}
 function drawCar(ctx,c){
  ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.angle);
  const polygon=points=>{ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();};
@@ -10,7 +19,9 @@ function drawCar(ctx,c){
   wedge:[[-24,-11],[-11,-12],[14,-9],[25,-4],[25,4],[14,9],[-11,12],[-24,11]],
   shark:[[-24,-5],[-21,-8],[-15,-10],[-7,-11],[4,-10.5],[14,-9],[21,-6],[24,-3],[25,0],[24,3],[21,6],[14,9],[4,10.5],[-7,11],[-15,10],[-21,8],[-24,5]],
   muscle:[[-24,-11],[-20,-12],[16,-12],[23,-9],[24,-7],[24,7],[23,9],[16,12],[-20,12],[-24,11]],
-  arrow:[[-24,-8],[-15,-10],[-4,-8],[15,-6],[25,0],[15,6],[-4,8],[-15,10],[-24,8]]
+  arrow:[[-24,-8],[-15,-10],[-4,-8],[15,-6],[25,0],[15,6],[-4,8],[-15,10],[-24,8]],
+  tourer:[[-25,-10],[-18,-12],[8,-12],[23,-8],[25,-4],[25,4],[23,8],[8,12],[-18,12],[-25,10]],
+  prototype:[[-26,-12],[-10,-12],[2,-7],[19,-11],[26,-8],[26,8],[19,11],[2,7],[-10,12],[-26,12]]
  };
  ctx.save();ctx.shadowColor=c.boosting?'#ff7a22':'transparent';ctx.shadowBlur=c.boosting?24:0;
  polygon(bodies[c.spec.shape]);ctx.fillStyle=c.spec.color;ctx.fill();ctx.restore();
@@ -23,7 +34,7 @@ function drawCar(ctx,c){
  ctx.fillStyle='#16202f';polygon([[4,-6],[10,-3.5],[10,3.5],[4,6]]);ctx.fill();
  ctx.strokeStyle='rgba(160,210,240,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(5,-4);ctx.lineTo(9,-1);ctx.stroke();
  if(c.spec.shape!=='wedge'){
-  const span={shark:10,muscle:12,arrow:14}[c.spec.shape];ctx.fillStyle='#141824';
+  const span={shark:10,muscle:12,arrow:14,tourer:12,prototype:15}[c.spec.shape];ctx.fillStyle='#141824';
   ctx.fillRect(-22,-span+2,3,3);ctx.fillRect(-22,span-5,3,3);ctx.fillRect(-25,-span,5,span*2);
  }
  ctx.save();ctx.globalAlpha=.95;ctx.fillStyle='#ffeebb';ctx.fillRect(19,-7,4,3);ctx.fillRect(19,4,4,3);ctx.restore();
@@ -38,10 +49,11 @@ function drawCar(ctx,c){
  ctx.restore();
 }
 export function renderMenu(ctx,mode,selected,track,meta={}){ctx.fillStyle='#0a0e18';ctx.fillRect(0,0,1280,720);
+ text(ctx,`${TRACKS.length} TRACKS · ${CARS.length} GT CARS · 8-CAR FIELD · 3-RACE CUP`,78,650,18,'#cfe3ee');
  if(mode==='select'||mode==='end'){if(mode==='select')drawSelect(ctx,selected,track);else drawResults(ctx,meta);text(ctx,'ENTER — CONTINUE',1240,685,15,'#c4d4df','right');return;}
  ctx.fillStyle='#f15a42';ctx.beginPath();ctx.arc(1040,130,250,0,7);ctx.fill();ctx.fillStyle='#171d2c';ctx.beginPath();ctx.arc(1040,130,190,0,7);ctx.fill();text(ctx,'CINDER',78,150,92,'#ff6a45','left','900');text(ctx,'PEAK GP',78,235,92,'#f7d35d','left','900');text(ctx,'VOLCANIC CIRCUIT GRAND PRIX',84,274,18,'#a8bfd0');panel(ctx,78,340,370,260,.9);text(ctx,mode==='garage'?'GARAGE / UPGRADES':mode==='standings'?'CHAMPIONSHIP STANDINGS':mode==='champion'?'CHAMPION':'RACE THE ELEMENTS',105,380,18,'#8ea4bd');text(ctx,'ENTER  START   •   ARROWS / WASD DRIVE',105,545,14,'#c4d4df');text(ctx,'SPACE / SHIFT NITRO   •   CTRL DRIFT',105,570,14,'#c4d4df');text(ctx,mode==='menu'?'CHAMPIONSHIP     QUICK RACE':'RETURN TO RACE',105,450,24,'#fff','left','800');if(mode==='garage')drawGarage(ctx,meta);if(mode==='standings')drawStandings(ctx,meta);if(mode==='champion')drawChampion(ctx,meta);}
-function drawSelect(ctx,selected,track){text(ctx,'CAR SELECT',40,72,36,'#fff','left','900');text(ctx,'CINDER PEAK GP',1240,70,20,'#ff8c65','right');CARS.forEach((c,i)=>{const x=40+i*300,y=110;panel(ctx,x,y,284,240,i===selected.car?.92:.52);text(ctx,c.name,x+18,y+34,23,i===selected.car?'#ffdc59':'#fff');text(ctx,c.desc,x+18,y+57,12,'#a7c3d1');ctx.save();ctx.translate(x+142,y+103);ctx.scale(3.3,3.3);drawCar(ctx,{spec:c,index:i,x:0,y:0,angle:0,boosting:false});ctx.restore();[['SPEED',c.speed],['GRIP',c.grip],['BOOST',c.boost]].forEach((a,j)=>{text(ctx,a[0],x+18,y+165+j*19,12,'#8ea4bd');ctx.fillStyle='#263346';ctx.fillRect(x+75,y+157+j*19,150,10);ctx.fillStyle=c.color;ctx.fillRect(x+75,y+157+j*19,150*a[1]/10,10);text(ctx,a[1].toFixed(1),x+233,y+167+j*19,16,'#fff','left','800');});});
- text(ctx,'TRACK ROTATION',40,394,18,'#ff8c65');TRACKS.forEach((t,i)=>{const x=40+i*400,y=416;panel(ctx,x,y,384,220,t.id===track.id?.92:.52);drawTrackPreview(ctx,t,x+24,y+18,336,130);text(ctx,t.name,x+20,y+179,22,t.id===track.id?'#ffdc59':'#fff');text(ctx,'3 LAPS',x+20,y+204,14,'#a8bfd0');});}
+function drawSelect(ctx,selected,track){text(ctx,`CAR SELECT / ${CARS.length} GT CARS`,40,72,32,'#fff','left','900');text(ctx,'← → CAR   /   ↑ ↓ TRACK',1240,70,16,'#ff8c65','right');CARS.forEach((c,i)=>{const x=40+i*202,y=110;panel(ctx,x,y,190,240,i===selected.car?.92:.52);text(ctx,c.name,x+14,y+34,22,i===selected.car?'#ffdc59':'#fff');text(ctx,c.desc,x+14,y+57,11,'#a7c3d1');ctx.save();ctx.translate(x+95,y+103);ctx.scale(2.8,2.8);drawCar(ctx,{spec:c,index:i,x:0,y:0,angle:0,boosting:false});ctx.restore();[['SPEED',c.speed],['GRIP',c.grip],['BOOST',c.boost]].forEach((a,j)=>{text(ctx,a[0],x+14,y+165+j*19,11,'#8ea4bd');ctx.fillStyle='#263346';ctx.fillRect(x+65,y+157+j*19,83,10);ctx.fillStyle=c.color;ctx.fillRect(x+65,y+157+j*19,83*a[1]/10,10);text(ctx,a[1].toFixed(1),x+156,y+167+j*19,15,'#fff','left','800');});});
+ text(ctx,`${TRACKS.length} TRACKS / 8 NAMED CORNERS EACH / 3-RACE CUP`,40,394,18,'#ff8c65');TRACKS.forEach((t,i)=>{const x=40+i*242,y=416;panel(ctx,x,y,230,220,t.id===track.id?.92:.52);drawTrackPreview(ctx,t,x+14,y+18,202,130);text(ctx,t.name,x+14,y+179,19,t.id===track.id?'#ffdc59':'#fff');text(ctx,'3 LAPS / 8 CORNERS',x+14,y+204,13,'#a8bfd0');});}
 function drawTrackPreview(ctx,track,x,y,w,h){const pts=track.points,minX=Math.min(...pts.map(p=>p.x)),maxX=Math.max(...pts.map(p=>p.x)),minY=Math.min(...pts.map(p=>p.y)),maxY=Math.max(...pts.map(p=>p.y)),scale=Math.min((w-12)/(maxX-minX),(h-12)/(maxY-minY));ctx.save();ctx.translate(x+(w-(maxX-minX)*scale)/2,y+(h-(maxY-minY)*scale)/2);ctx.scale(scale,scale);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x-minX,p.y-minY):ctx.moveTo(p.x-minX,p.y-minY));ctx.closePath();ctx.lineJoin='round';ctx.strokeStyle=track.lava;ctx.lineWidth=12/scale;ctx.stroke();ctx.strokeStyle='#a8bfd0';ctx.lineWidth=3/scale;ctx.stroke();ctx.restore();}
 function drawGarage(ctx,meta){text(ctx,'PRIZE COINS',610,95,18,'#f7d35d');text(ctx,`${meta.coins||420}¢`,610,132,42,'#fff');[['ENGINE','engine'],['GRIP','grip'],['NITRO','nitro']].forEach((a,i)=>{const y=190+i*95;text(ctx,a[0],610,y,19,'#fff');for(let k=0;k<5;k++){ctx.fillStyle=k<(meta.upgrades?.[a[1]]||0)?'#ffb735':'#283348';ctx.fillRect(720+k*38,y-17,28,22);}});text(ctx,'UPGRADE WITH 100¢  •  ENTER TO ROLL OUT',610,515,16,'#a8bfd0');}
 function drawStandings(ctx,meta){text(ctx,'DRIVER',610,95,15,'#8ea4bd');text(ctx,'POINTS',1080,95,15,'#8ea4bd');(meta.standings||[]).forEach((d,i)=>{text(ctx,`${i+1}`,610,135+i*35,18,i===0?'#f7d35d':'#fff');text(ctx,d.name,650,135+i*35,19,'#fff');text(ctx,String(d.points||0),1110,135+i*35,19,'#f7d35d');});}
