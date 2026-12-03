@@ -18,8 +18,8 @@ export function stageRace(r,shot){
   [[0,.998,16,240],[7,.958,-2,427],[2,.928,22,r.cars[2].spec.speed*39],[1,.905,-20,r.cars[1].spec.speed*39],[3,.878,12,r.cars[3].spec.speed*39],[4,.86,0,r.cars[4].spec.speed*39],[5,.84,0,r.cars[5].spec.speed*39],[6,.82,0,r.cars[6].spec.speed*39]].forEach(([index,progress,lane,speed])=>{const car=r.cars[index];car.progress=progress;car.speed=speed;Object.assign(car,coverPose(track,progress,lane));});
   const player=r.cars[7];player.boosting=true;player.nitro=71;player.streak=true;player.drifting=true;player.angle+=.28;
   const cos=Math.cos(player.angle),sin=Math.sin(player.angle);
-  player.smoke=Array.from({length:8},(_,i)=>{const distance=22+i*4,side=i%2?7:-7;return {x:player.x-cos*distance-sin*side,y:player.y-sin*distance+cos*side,life:.9-i*.08};});
-  player.marks=Array.from({length:16},(_,i)=>{const distance=18+Math.floor(i/2)*3,side=i%2?8:-8;return {x:player.x-cos*distance-sin*side,y:player.y-sin*distance+cos*side,a:player.angle,life:.9-Math.floor(i/2)*.08};});
+  player.smoke=Array.from({length:6},(_,i)=>{const distance=15+i*3,side=i%2?7:-7;return {x:player.x-cos*distance-sin*side,y:player.y-sin*distance+cos*side,life:.85-i*.09};});
+  player.marks=Array.from({length:16},(_,i)=>{const distance=16+Math.floor(i/2)*2,side=i%2?8:-8;return {x:player.x-cos*distance-sin*side,y:player.y-sin*distance+cos*side,a:player.angle,life:.9-Math.floor(i/2)*.08};});
   r.cars[2].streak=true;
   r.camera={x:(player.x+260)/2,y:(player.y+540)/2,zoom:2.6};
   r.position=raceStandings(r).find(row=>row.car===player).place;return;
