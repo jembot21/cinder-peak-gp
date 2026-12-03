@@ -4,12 +4,7 @@ function drawCar(ctx,c){
  ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.angle);
  const polygon=points=>{ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();};
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(1,2,26,14,0,0,Math.PI*2);ctx.fill();
- if(c.streak){ctx.strokeStyle='rgba(255,255,255,.30)';ctx.lineWidth=2;[[-7,10],[-2.5,15],[2.5,12],[7,18]].forEach(([y,length])=>{ctx.beginPath();ctx.moveTo(-22,y);ctx.lineTo(-22-length,y);ctx.stroke();});}
- if(c.boosting){
-  ctx.fillStyle='#ffb21c';polygon([[-19,-5],[-30,0],[-19,5]]);ctx.fill();
-  ctx.fillStyle='#ffe9a8';polygon([[-19,-2.5],[-25,0],[-19,2.5]]);ctx.fill();
-  ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-33,-9);ctx.lineTo(-25,-9);ctx.moveTo(-34,10);ctx.lineTo(-25,10);ctx.stroke();
- }
+ if(c.streak){ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;[[-7,12],[-2.5,18],[2.5,15],[7,22]].forEach(([y,length])=>{ctx.beginPath();ctx.moveTo(-22,y);ctx.lineTo(-22-length,y);ctx.stroke();});}
  ctx.fillStyle='#0b0d12';[[11,-14],[11,9],[-13,-14],[-13,9]].forEach(([x,y])=>{ctx.beginPath();ctx.roundRect(x,y,9,5,1.5);ctx.fill();});
  const bodies={
   wedge:[[-24,-11],[-11,-12],[14,-9],[25,-4],[25,4],[14,9],[-11,12],[-24,11]],
@@ -34,7 +29,13 @@ function drawCar(ctx,c){
  ctx.save();ctx.globalAlpha=.95;ctx.fillStyle='#ffeebb';ctx.fillRect(19,-7,4,3);ctx.fillRect(19,4,4,3);ctx.restore();
  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,6,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#141824';ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(String(c.index+1),0,4);
- ctx.fillRect(8,-12.5,3,2.5);ctx.fillRect(8,10,3,2.5);ctx.restore();
+ ctx.fillRect(8,-12.5,3,2.5);ctx.fillRect(8,10,3,2.5);
+ if(c.boosting){
+  ctx.fillStyle='#ffb21c';polygon([[-19,-5],[-36,0],[-19,5]]);ctx.fill();
+  ctx.fillStyle='#ffe9a8';polygon([[-19,-2.5],[-28,0],[-19,2.5]]);ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-38,-9);ctx.lineTo(-28,-9);ctx.moveTo(-39,10);ctx.lineTo(-28,10);ctx.stroke();
+ }
+ ctx.restore();
 }
 export function renderMenu(ctx,mode,selected,track,meta={}){ctx.fillStyle='#0a0e18';ctx.fillRect(0,0,1280,720);
  if(mode==='select'||mode==='end'){if(mode==='select')drawSelect(ctx,selected,track);else drawResults(ctx,meta);text(ctx,'ENTER — CONTINUE',1240,685,15,'#c4d4df','right');return;}
